@@ -18,6 +18,11 @@ changed and how to upgrade.
 This is an unofficial project, not affiliated with Woolworths — please read
 [Unofficial, and what this is not](#unofficial-and-what-this-is-not) before using it.
 
+**This repository is a fork.** Its upstream is
+[adrian-baker/woolies-mcp](https://github.com/adrian-baker/woolies-mcp). No `upstream` remote is
+set up here on purpose: any code taken from upstream, or from any other outside source, must pass a
+security review before it is merged into this repository.
+
 ## Contents
 
 - [Tools](#tools)
