@@ -158,7 +158,8 @@ order-contents query was missed entirely on a first pass through the captures.
   whole design guards, because "your cart is empty" is a plausible answer.
 - **`me` is the guard.** Every read selects `me { id }` alongside `customerCart`. It is banned for
   guests and comes back as
-  `{"code":"BANNED_OPERATION","message":"Field 'me' is not allowed for guest users."}`, raised as
+  `{"code":"BANNED_OPERATION","message":"Field 'me' is not allowed for guest users."}` (since
+  December 2026 a dead sign-in comes back as `AUTH_NOT_AUTHENTICATED` instead), raised as
   the same `npm run login` handover the REST 401 path produces. A mutation cannot select `me` — it
   is a Query field — so writes are guarded by the cart key instead: the key a write returns must
   match the key from a read that proved `me`, within the same one-minute window `requireSignedIn`

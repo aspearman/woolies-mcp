@@ -472,6 +472,25 @@ console.log("\nThe transport's one retry");
     `${healed.result}; ${healed.recoveries} recovery, ${healed.mints} mints`,
   );
 
+  const unauthenticated = JSON.stringify({
+    data: null,
+    errors: [
+      {
+        message: "The current user is not authorized to access this resource.",
+        extensions: { code: "AUTH_NOT_AUTHENTICATED" },
+      },
+    ],
+  });
+  const healedFromUnauthenticated = await transportRun({ kind: "signedIn" }, [
+    unauthenticated,
+    signedIn,
+  ]);
+  check(
+    "an AUTH_NOT_AUTHENTICATED refusal is signed in again and the call retried",
+    healedFromUnauthenticated.result === "ok shopper" && healedFromUnauthenticated.recoveries === 1,
+    `${healedFromUnauthenticated.result}; ${healedFromUnauthenticated.recoveries} recovery`,
+  );
+
   const stillBanned = await transportRun({ kind: "signedIn" }, [banned, banned]);
   check(
     "a refusal after signing in again is reported, not chased",

@@ -16,8 +16,15 @@ export const GRAPHQL_ENDPOINT = new URL(GRAPHQL_PATH, SITE_ORIGIN).href;
 export const SESSION_UPGRADE_PATH = "/cart";
 const SESSION_COOKIE_PREFIX = "__session__";
 
-/** `extensions.code` on the error the site returns for a field guests may not select. */
-const GUEST_BANNED_CODE = "BANNED_OPERATION";
+/**
+ * `extensions.code` values that mean the caller is not signed in. The site first answered a guest
+ * selecting `me` with `BANNED_OPERATION`; since December 2026 it answers a dead sign-in with
+ * `AUTH_NOT_AUTHENTICATED` ("The current user is not authorized to access this resource.").
+ */
+const SIGNED_OUT_CODES: ReadonlySet<string> = new Set([
+  "BANNED_OPERATION",
+  "AUTH_NOT_AUTHENTICATED",
+]);
 
 /**
  * A GraphQL failure, already converted from the site's HTTP 200. Never carries data: a response
@@ -108,7 +115,9 @@ export function asGraphQlFailure(operation: string, error: unknown): Error {
     const code = (extensions as Record<string, unknown>)["code"];
     return typeof code === "string" ? code : "<no code>";
   });
-  if (codes.includes(GUEST_BANNED_CODE)) return new NotSignedInError({ cause: error });
+  if (codes.some((code) => SIGNED_OUT_CODES.has(code))) {
+    return new NotSignedInError({ cause: error });
+  }
 
   const messages = errors.map((entry) => entry.message);
   return new GraphQlError(

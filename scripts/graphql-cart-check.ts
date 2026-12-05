@@ -287,6 +287,26 @@ await rejects(
     }),
   NotSignedInError,
 );
+await rejects(
+  "an unauthenticated refusal is the sign-in handover, not a generic error",
+  () =>
+    classify({
+      data: null,
+      errors: [
+        {
+          message: "The current user is not authorized to access this resource.",
+          path: ["me"],
+          extensions: { code: "AUTH_NOT_AUTHENTICATED", service: "customer-graph-wnz" },
+        },
+        {
+          message: "The current user is not authorized to access this resource.",
+          path: ["customerCart"],
+          extensions: { code: "AUTH_NOT_AUTHENTICATED", service: "cart-graph-wnz" },
+        },
+      ],
+    }),
+  NotSignedInError,
+);
 check(
   "the handover names `npm run login`",
   new NotSignedInError().message.includes("npm run login"),

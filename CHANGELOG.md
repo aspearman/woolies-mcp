@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.1 — 2026-12-05
+
+### Fixed
+
+- **Automatic sign-in works again.** The site now refuses a dead sign-in with
+  `AUTH_NOT_AUTHENTICATED` instead of `BANNED_OPERATION`. The server did not recognise the new code
+  as "signed out", so it never signed in again, and the startup cart check crashed the server in a
+  restart loop. Both codes now hand over to automatic sign-in.
+
 ## 1.1.0 — 2026-09-27
 
 The server now keeps itself signed in, and a hosted client can authorise itself instead of holding
