@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.2 — 2026-12-17
+
+### Fixed
+
+- **A Woolworths outage no longer takes the server down.** When the site answered the start-up
+  account check with an error, such as the edge's Access Denied page, the server exited and
+  restarted in a loop. The catalogue tools and `auth_status` went down with it, and each restart hit
+  the site again. The server now logs the failure and starts; the stored session stays loaded, and
+  account tools check again on their next call.
+
 ## 1.1.1 — 2026-12-05
 
 ### Fixed

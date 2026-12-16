@@ -119,7 +119,8 @@ export async function restoreStoredSession(
       return;
     }
     // A fresh install with credentials signs in now rather than on the first account call.
-    const access = await api.checkAccountAccess();
+    const access = await probeAtStartup(serverName, () => api.checkAccountAccess());
+    if (access === undefined) return;
     console.error(
       `[${serverName}] no stored session; signed in from credentials: accountToolsUsable=${access.usable}`,
     );
@@ -127,9 +128,36 @@ export async function restoreStoredSession(
   }
   // One probe, not two: `importSession` already makes the account call that demonstrates access,
   // and asking again cost a second throttled round trip at every start-up for the same answer.
-  const access = await api.importSession(cookies);
+  // The cookies are adopted before the probe, so a failed probe still leaves the session loaded.
+  const access = await probeAtStartup(serverName, () => api.importSession(cookies));
+  if (access === undefined) return;
   console.error(
     `[${serverName}] restored session from ${store.location}: accountToolsUsable=${access.usable}` +
       (access.usable ? "" : "; auth_status says why and what to do"),
   );
+}
+
+/**
+ * Runs the start-up account probe without letting the site's failure end the process.
+ *
+ * "Signed out" comes back as `usable: false`; anything thrown is the site itself failing (an
+ * outage, or the edge refusing with Access Denied). Exiting on that turned every Woolworths outage
+ * into a restart loop that took the catalogue tools and `auth_status` down too, and hit the site
+ * again on every restart. The server starts instead, and the next account call probes again.
+ */
+async function probeAtStartup<T>(
+  serverName: string,
+  probe: () => Promise<T>,
+): Promise<T | undefined> {
+  const outcome = await probe().then(
+    (value): { readonly value: T } | { readonly failure: unknown } => ({ value }),
+    (failure: unknown) => ({ failure }),
+  );
+  if ("value" in outcome) return outcome.value;
+  const first = describe(outcome.failure).split("\n", 1)[0] ?? "";
+  console.error(
+    `[${serverName}] start-up account check failed; starting anyway, account tools retry on ` +
+      `their next call: ${first}`,
+  );
+  return undefined;
 }

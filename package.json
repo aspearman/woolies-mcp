@@ -1,6 +1,6 @@
 {
   "name": "@aspearman/woolies-mcp",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "MCP server for shopping the Woolworths New Zealand catalogue: search, product detail, delivery location and cart.",
   "license": "MIT",
   "author": "Adrian Baker",
@@ -35,7 +35,7 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm run build && npm run check:adjustment && npm run check:session-death && npm run check:null-fields && npm run check:graphql-cart && npm run check:coverage && npm run check:session-recovery && npm run check:oauth && npm run check:credential-signin",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run build && npm run check:adjustment && npm run check:session-death && npm run check:null-fields && npm run check:graphql-cart && npm run check:coverage && npm run check:session-recovery && npm run check:oauth && npm run check:credential-signin && npm run check:startup-outage",
     "typecheck": "tsc -p tsconfig.check.json",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -59,7 +59,8 @@
     "check:coverage": "tsx scripts/coverage-check.ts",
     "check:oauth": "tsx scripts/oauth-check.ts",
     "check:credential-signin": "tsx scripts/credential-signin-check.ts",
-    "check:session-recovery": "tsx scripts/session-recovery-check.ts"
+    "check:session-recovery": "tsx scripts/session-recovery-check.ts",
+    "check:startup-outage": "tsx scripts/startup-outage-check.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0",
